@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>钢琴音乐常见体裁 · 交互图谱</title>
+<style>
+  :root{
+    --paper:#f3e9d2;
+    --paper-2:#efe2c4;
+    --ink:#3a2c1a;
+    --ink-soft:#5e4a32;
+    --accent:#8a3324;
+    --accent-2:#a9762e;
+    --line:#c9b48a;
+    --shadow:rgba(58,44,26,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Noto Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.35), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(169,118,46,.12), transparent 45%),
+      linear-gradient(135deg,var(--paper) 0%,var(--paper-2) 100%);
+    background-attachment:fixed;
+    line-height:1.85;
+    letter-spacing:.3px;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(120,90,50,.025) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(120,90,50,.02) 0 1px, transparent 1px 3px);
+    mix-blend-mode:multiply;
+  }
+  .wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:30px 22px 60px;}
+
+  header.masthead{
+    text-align:center;
+    padding:22px 10px 20px;
+    border-bottom:2px double var(--line);
+    margin-bottom:30px;
+  }
+  header.masthead .orn{color:var(--accent-2);font-size:20px;letter-spacing:6px;}
+  header.masthead h1{
+    font-size:34px;font-weight:700;letter-spacing:6px;color:var(--ink);
+    margin:8px 0 4px;
+  }
+  header.masthead .sub{
+    font-size:14px;color:var(--ink-soft);letter-spacing:3px;
+    font-style:italic;
+  }
+  header.masthead .vol{font-size:12px;color:var(--accent-2);letter-spacing:4px;margin-top:6px;}
+
+  /* 分区标题 */
+  .sec-head{
+    display:flex;align-items:center;gap:14px;
+    margin:30px 4px 16px;
+  }
+  .sec-head:first-of-type{margin-top:0;}
+  .sec-head .label{
+    font-size:19px;font-weight:700;letter-spacing:4px;color:var(--accent);
+    white-space:nowrap;
+  }
+  .sec-head .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);}
+  .sec-head .count{font-size:12px;color:var(--accent-2);letter-spacing:2px;font-style:italic;}
+
+  /* 模块化横向卡片墙 */
+  .modules{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:14px;
+  }
+  .mod{
+    position:relative;
+    cursor:pointer;
+    text-align:left;
+    background:linear-gradient(180deg,#fcf6e6,#f1e4c6);
+    border:1px solid var(--line);
+    border-radius:5px;
+    box-shadow:0 4px 12px var(--shadow);
+    padding:16px 16px 14px;
+    min-height:104px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    transition:transform .25s, box-shadow .25s, border-color .25s;
+    overflow:hidden;
+  }
+  .mod::after{
+    content:"";position:absolute;inset:5px;border:1px solid rgba(169,118,46,.30);
+    border-radius:3px;pointer-events:none;transition:border-color .25s;
+  }
+  .mod:hover{transform:translateY(-4px);box-shadow:0 10px 22px var(--shadow);border-color:var(--accent-2);}
+  .mod:hover::after{border-color:rgba(138,51,36,.45);}
+  .mod:active{transform:translateY(-1px);}
+  .mod .no{
+    font-size:12px;color:var(--accent-2);letter-spacing:1px;font-variant-numeric:tabular-nums;
+  }
+  .mod .nm{font-size:18px;font-weight:700;letter-spacing:1px;color:var(--ink);margin-top:4px;}
+  .mod .en{font-size:11px;font-style:italic;color:#a08a63;letter-spacing:.5px;margin-top:2px;}
+  .mod .corner{
+    position:absolute;top:8px;right:10px;font-size:16px;color:var(--accent);
+    opacity:.55;
+  }
+
+  /* 舞曲分组：整幅横条 + 下挂子类 */
+  .mod.head{
+    grid-column:1/-1;
+    flex-direction:row;align-items:center;gap:18px;
+    min-height:78px;
+    background:linear-gradient(100deg,rgba(138,51,36,.10),rgba(169,118,46,.06));
+    border:1px solid var(--accent-2);
+  }
+  .mod.head::after{border-color:rgba(138,51,36,.35);}
+  .mod.head .head-mark{font-size:30px;color:var(--accent);opacity:.7;}
+  .mod.head .head-text .nm{font-size:23px;margin-top:0;}
+  .mod.head .head-text .en{font-size:12px;}
+  .mod.head .head-text .tip{font-size:12px;color:var(--ink-soft);font-style:italic;margin-top:4px;}
+  .dance-sub{
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:14px;
+    padding-left:22px;
+    border-left:3px solid var(--accent-2);
+    margin:-2px 0 4px;
+  }
+  .dance-sub .sub-label{
+    grid-column:1/-1;font-size:12px;color:var(--accent-2);letter-spacing:3px;
+    font-style:italic;margin-bottom:-4px;
+  }
+
+  footer{
+    text-align:center;margin-top:38px;font-size:12px;color:#a08a63;
+    letter-spacing:2px;border-top:1px dashed var(--line);padding-top:14px;
+  }
+
+  /* 详情卷轴弹窗 */
+  .overlay{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(40,30,18,.55);
+    backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;
+    padding:24px;
+  }
+  .overlay.open{display:flex;animation:fadeIn .3s ease both;}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .scroll{
+    position:relative;
+    width:min(720px,94vw);max-height:88vh;overflow:auto;
+    background:linear-gradient(180deg,#fcf6e6,#f1e4c6);
+    border:1px solid var(--line);
+    border-radius:6px;
+    box-shadow:0 20px 60px rgba(30,20,10,.45);
+    padding:38px 40px 34px;
+    animation:popUp .45s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  .scroll::before{
+    content:"";position:absolute;inset:9px;border:1px solid rgba(169,118,46,.35);
+    border-radius:3px;pointer-events:none;
+  }
+  @keyframes popUp{from{opacity:0;transform:translateY(24px) scale(.96);}to{opacity:1;transform:none;}}
+  .scroll .close{
+    position:absolute;top:14px;right:16px;z-index:2;
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--line);background:transparent;cursor:pointer;
+    font-size:18px;color:var(--accent);line-height:1;
+    transition:background .2s,transform .2s;
+  }
+  .scroll .close:hover{background:rgba(138,51,36,.12);transform:rotate(90deg);}
+  .s-no{font-size:13px;letter-spacing:2px;color:var(--accent-2);margin-bottom:6px;}
+  .s-title{
+    font-size:27px;font-weight:700;letter-spacing:2px;color:var(--ink);
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px;
+  }
+  .s-title .en{font-size:15px;font-style:italic;color:var(--accent-2);font-weight:400;}
+  .s-body{font-size:16px;color:var(--ink-soft);text-align:justify;}
+  .s-body p{margin-bottom:13px;}
+  .dropcap::first-letter{
+    font-size:46px;float:left;line-height:.9;padding:4px 9px 2px 0;
+    color:var(--accent);font-weight:700;
+  }
+  .works{
+    margin-top:20px;background:rgba(169,118,46,.07);
+    border-left:3px solid var(--accent-2);
+    padding:14px 18px;border-radius:0 4px 4px 0;
+  }
+  .works h4{font-size:13px;letter-spacing:3px;color:var(--accent-2);margin-bottom:8px;font-weight:600;}
+  .works ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;}
+  .works li{font-size:14.5px;color:var(--ink);padding-left:16px;position:relative;}
+  .works li::before{content:"♪";position:absolute;left:0;color:var(--accent-2);font-size:12px;top:2px;}
+
+  .nav-arrows{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:24px;padding-top:14px;border-top:1px dashed var(--line);
+  }
+  .nav-arrows button{
+    background:transparent;border:1px solid var(--line);cursor:pointer;
+    font-family:inherit;color:var(--ink-soft);font-size:14px;letter-spacing:1px;
+    padding:8px 16px;border-radius:3px;transition:background .2s,color .2s,border-color .2s;
+  }
+  .nav-arrows button:hover{background:rgba(138,51,36,.10);color:var(--accent);border-color:var(--accent);}
+  .nav-arrows button:disabled{opacity:.35;cursor:not-allowed;}
+  .nav-arrows .idx-info{font-size:12px;color:var(--accent-2);letter-spacing:2px;font-style:italic;}
+
+  @media(max-width:560px){
+    .modules{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));}
+    .scroll{padding:30px 22px 26px;}
+    .works ul{grid-template-columns:1fr;}
+    header.masthead h1{font-size:26px;letter-spacing:3px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="orn">❧ ❦ ❧</div>
+    <h1>钢琴音乐常见体裁</h1>
+    <div class="sub">An Interactive Compendium of Piano Forms</div>
+    <div class="vol">编 壹 / 贰 · 钢琴体裁图谱</div>
+  </header>
+
+  <div id="catalog"></div>
+
+  <footer>钢琴音乐体裁交互图谱 · 点选模块即展卷</footer>
+</div>
+
+<!-- 详情卷轴 -->
+<div class="overlay" id="overlay">
+  <div class="scroll" id="scroll" role="dialog" aria-modal="true">
+    <button class="close" id="closeBtn" aria-label="关闭">×</button>
+    <div id="scrollInner"></div>
+    <div class="nav-arrows">
+      <button id="prevBtn">◀ 上 一 类</button>
+      <span class="idx-info" id="idxInfo"></span>
+      <button id="nextBtn">下 一 类 ▶</button>
+    </div>
+  </div>
+</div>
+<script>
+const SECTIONS = [
+  {
+    label:"其一 · 钢琴体裁（一）", short:"其一",
+    items:[
+      { key:"prelude", no:"1.1", name:"前奏曲", en:"Prelude",
+        desc:"前奏曲最初起源于巴洛克时期，最早作为器乐套曲的引子或即兴演奏的短曲。巴赫的《平均律钢琴曲集》中的前奏曲便是这一体裁的典范。进入浪漫主义时期，前奏曲逐渐发展为独立的钢琴小品，具有高度的表现力和艺术性。肖邦、拉赫玛尼诺夫等作曲家将其推向高峰，赋予前奏曲丰富的情感和个性。在20世纪，前奏曲继续演变，融合爵士、现代等多种风格，成为钢琴音乐中重要的体裁之一。",
+        works:["巴赫《C大调前奏曲》BWV 846","肖邦《E小调前奏曲》Op.28 No.4","拉赫玛尼诺夫《G小调前奏曲》Op.23 No.5","德彪西《亚麻色头发的少女》"] },
+      { key:"fugue", no:"1.2", name:"赋格", en:"Fugue",
+        desc:"赋格是一种复调音乐体裁，其名称源自拉丁语“fuga”，意为“追逐”或“飞翔”。赋格的核心在于一个主题（subject）在不同声部中以模仿的方式依次出现，形成复杂而有序的音乐结构。典型的赋格结构包括呈示部（exposition）、展开部（development）和再现部（recapitulation），有时还会加入尾声（coda）。在展开部中，作曲家会运用各种对位技法，如倒影、增值、减值和倒行等，对主题进行发展和变奏。赋格不仅体现了作曲家的技术功力，也展示了音乐逻辑的严谨与美感的统一。",
+        works:["巴赫《赋格的艺术》BWV 1080","莫扎特《C小调双钢琴赋格》K.426","贝多芬《降B大调大赋格》Op.133"] },
+      { key:"suite", no:"1.3", name:"组曲", en:"Suite",
+        desc:"组曲是一种由多首独立但相关的乐章组成的器乐作品，通常围绕统一的主题、调性或风格展开。其起源可追溯至17世纪的巴洛克时期，当时的组曲多由各种舞曲组成，如阿勒曼德（Allemande）、库朗特（Courante）、萨拉班德（Sarabande）和吉格（Gigue）等。这些舞曲按照特定顺序排列，形成结构严谨的音乐套曲。随着音乐的发展，组曲的形式和内容也不断演变。在古典和浪漫时期，作曲家们开始将组曲用于提取歌剧、芭蕾舞剧或戏剧中的音乐片段，重新编排成适合音乐会演出的作品。进入20世纪，组曲的概念进一步扩展，涵盖了更多元的风格和表现形式。",
+        works:["巴赫《法国组曲》BWV 812–817","柴科夫斯基《胡桃夹子组曲》Op.71a","西贝柳斯《卡累利阿组曲》Op.11"] },
+      { key:"sonata", no:"1.4", name:"奏鸣曲", en:"Sonata",
+        desc:"奏鸣曲是一种古典音乐体裁，常见于器乐独奏、钢琴以及某些室内乐作品中。它不仅是作品的名称，同时也指一种特殊的音乐结构或形式。奏鸣曲的核心特征是其结构严谨，通常由几个乐章构成，其中最重要的常常是使用奏鸣曲式结构的乐章。奏鸣曲式通常包括三个主要部分：呈示部（主题提出）、发展部（素材变奏）、再现部（主题归来），体现出严密的逻辑和结构美，部分作品还可能包含引子（Introduction）和尾声（Coda），以增强整体的结构完整性与表现力。尽管形式严谨，但奏鸣曲常常蕴含丰富的情感变化，从平静、柔和到激昂、紧张，各个部分之间的对比和过渡构成了音乐叙事的内在逻辑。",
+        works:["斯卡拉蒂《D小调奏鸣曲》","海顿《降E大调钢琴奏鸣曲》Hob.XVI/52","莫扎特《C大调奏鸣曲》K.545","贝多芬《月光奏鸣曲》","肖邦《B小调奏鸣曲》Op.58","普罗科菲耶夫《B大调第7号钢琴奏鸣曲》Op.83"] },
+      { key:"variation", no:"1.5", name:"变奏曲", en:"Variations",
+        desc:"变奏曲是一种以单一主题为基础，通过一系列变化来展开表现的曲式结构。变化可以体现在旋律、节奏、和声、音色、力度等多个方面，使得每一段变奏既有相似性又各具特色。一般来说，变奏曲的基本结构包括：主题呈示、连续变奏、尾声。变奏曲不仅是形式上的一种重复，更重要的是通过变化表现出主题的内在多面性与潜在情感。它要求作曲家在重复与创新之间寻找平衡，既要让听众能够辨识出主题，又能体验到每次变化带来的新鲜感与深度，这种“同中求异”的美学追求正是变奏曲的魅力所在。",
+        works:["巴赫《哥德堡变奏曲》BWV 988","莫扎特《小星星变奏曲》","贝多芬《迪亚贝利变奏曲》Op.120","拉赫玛尼诺夫《帕格尼尼主题狂想曲》Op.43","舒曼《阿贝格变奏曲》Op.1"] },
+      { key:"nocturne", no:"1.6", name:"夜曲", en:"Nocturne",
+        desc:"夜曲最早由爱尔兰作曲家约翰·菲尔德（John Field）在19世纪初创作，他的夜曲以优雅柔美的旋律和简洁的结构著称，常被视为夜曲体裁的奠基之作。波兰作曲家弗雷德里克·肖邦（Frédéric Chopin）将夜曲发展到新的高度，他创作了21首夜曲，赋予这一体裁更深的情感和复杂的结构。肖邦的夜曲通常采用ABA三段式结构，左手伴奏使用分解和弦，右手旋律如歌般流畅，展现出夜晚的宁静与内心的情感波动。",
+        works:["约翰·菲尔德《降B大调夜曲》","肖邦《降E大调夜曲》Op.9 No.2","肖邦《升C小调夜曲》Op.27 No.1","肖邦《C小调夜曲》Op.48 No.1"] },
+      { key:"scherzo", no:"1.7", name:"谐谑曲", en:"Scherzo",
+        desc:"谐谑曲起源于18世纪末，最早由作曲家海顿和贝多芬在其交响曲和奏鸣曲中采用。贝多芬将传统的三拍子小步舞曲转变为节奏更快、情绪更丰富的谐谑曲，赋予作品更强的动感和对比性。在浪漫主义时期，谐谑曲逐渐独立成为单独的钢琴作品体裁。肖邦创作了四首谐谑曲，将其发展为具有深刻情感和复杂结构的独奏作品，展现了钢琴的表现力和技术挑战。谐谑曲的节奏活跃，常采用三拍子（如3/4或6/8拍），速度较快，营造出轻松、幽默的氛围。它通常采用三部曲式（ABA结构），包括主部（Scherzo）、中段（Trio）和再现主部。主部和再现部分节奏明快，中段则提供对比，常以柔和的旋律和不同的调性出现。",
+        works:["肖邦《降b小调第二谐谑曲》Op.31","勃拉姆斯《降e小调谐谑曲》Op.4","李斯特《g小调谐谑曲》S.153"] },
+      { key:"concerto", no:"1.8", name:"钢琴协奏曲", en:"Piano Concerto",
+        desc:"钢琴协奏曲是一种为钢琴与管弦乐团共同演奏而创作的音乐体裁，展现钢琴与乐队之间的对话与合作，在演奏过程中，钢琴与乐队既有独奏部分，也有合奏段落，形成丰富多变的音乐效果。大多数钢琴协奏曲采用三个乐章的结构：第一乐章为快板，通常采用奏鸣曲式；第二乐章为慢板，情感深沉；第三乐章为快板或回旋曲式，充满活力。在第一乐章的尾声，常设有华彩乐段，供钢琴独奏者即兴或演奏作曲家预先写好的炫技段落，展示演奏者的技巧与表现力。",
+        works:["莫扎特《第21号钢琴协奏曲》K.467","贝多芬《第五钢琴协奏曲》“皇帝”","肖邦《第一钢琴协奏曲》Op.11","李斯特《第一钢琴协奏曲》","柴可夫斯基《第一钢琴协奏曲》Op.23","拉赫玛尼诺夫《第二钢琴协奏曲》Op.18"] },
+      { key:"etude", no:"1.9", name:"练习曲", en:"Étude",
+        desc:"练习曲是一种专为提升演奏者特定技巧而创作的音乐作品，起源于18世纪末，最初旨在帮助学生练习特定的演奏技巧，后来逐渐演变为具有高度艺术价值的独奏曲目。练习曲19世纪，随着钢琴技术的发展，作曲家开始创作更具挑战性的练习曲，通常具有技术性、艺术性、结构多样的特点，如李斯特的《十二首超技练习曲》和肖邦的27首练习曲，这些作品不仅具有技术性，也具有高度的艺术性。",
+        works:["车尔尼练习曲","肖邦练习曲","李斯特《十二首超技练习曲》"] },
+      { key:"fantasia", no:"1.10", name:"幻想曲", en:"Fantasia",
+        desc:"幻想曲一词最早出现在16世纪，起初用于描述不拘泥于传统形式、自由发展的器乐作品。早期的幻想曲多由弦乐器（如琉特琴）或键盘乐器演奏，采用复调模仿手法自由发展主题。随着音乐的发展，幻想曲逐渐演变为独立的器乐曲，常作为赋格曲和奏鸣曲的前奏，与结构严谨的赋格曲和奏鸣曲形成比。幻想曲不拘泥于传统的曲式结构，允许作曲家自由发挥，融合多种音乐技法，展现作曲家的创作技巧和个性化的音乐语言，它强调内心深处的表达，富于感性色彩，常通过音乐描绘梦幻般的意境。",
+        works:["巴赫《半音阶幻想曲与赋格》BWV 903","莫扎特《c小调幻想曲》K.475","贝多芬《c小调钢琴、乐队与合唱幻想曲》Op.80","肖邦《f小调幻想曲》Op.49","李斯特《唐璜幻想曲》","勃拉姆斯《幻想曲集》Op.116"] },
+      { key:"ballade", no:"1.11", name:"叙事曲", en:"Ballade",
+        desc:"叙事曲是一种以器乐无言语言表达“故事”或情节的钢琴体裁，其名称源于中世纪定型诗和叙事歌曲，后来逐步演变为一种具有史诗性和戏剧张力的音乐形式。浪漫主义时期，作曲家们开始大胆运用这一体裁，通过音乐构造出类似叙事诗的情境画面，使听众在欣赏旋律之余，仿佛能“看见”一段情节或“听到”一个故事的展开。在表现上，叙事曲通常借鉴民间音乐的色彩，运用富有抒情性和即兴变化的旋律，辅以灵活多变的节奏处理，营造出浓烈的戏剧效果。其音乐语言强调“故事性”，不仅要求旋律动人、情感真挚，还通过和声、调性变化以及节奏层次的细腻安排，传达出内涵深刻的叙述意境。这种风格既体现了作曲家对传统形式的继承，又展示了对个性化情感表达的追求，为后来的交响诗、音画作品等提供了宝贵的启示。\n肖邦是最早将“叙事曲”这一体裁应用于钢琴创作的作曲家，他的四首叙事曲正是这一新型器乐叙事体裁的重要代表。这些作品在结构上打破了传统奏鸣曲式的拘束，灵活地融合了奏鸣、变奏、回旋等多种曲式元素，形成了一种“混合曲式”的创作模式，使得音乐既严谨又充满自由幻想与情感起伏。通过主题的反复、变奏和对比，叙事曲能在一首作品中展示出多层次、广阔的情感世界和内在逻辑。",
+        works:["肖邦《g小调第一叙事曲》Op.23","肖邦《F大调第二叙事曲》Op.38","肖邦《降A大调第三叙事曲》Op.47","肖邦《f小调第四叙事曲》Op.52"] },
+      { key:"rondo", no:"1.12", name:"回旋曲", en:"Rondo",
+        desc:"回旋曲是一种以反复出现的主旋律为核心、并不断插入对比性插段的器乐体裁。这种曲式起源于古典时期，并在18世纪后期逐渐成熟，成为奏鸣曲、交响曲及室内乐中常用的终乐章形式，同时也是独奏钢琴作品的重要类型之一。回旋曲在钢琴音乐中既可以独立成篇，也常作为大型作品的终乐章。例如，莫扎特和贝多芬都曾创作出多首精妙的回旋曲，用以展现作品整体结构的活力与幽默；而在独奏曲领域，回旋曲体裁则以其轻松、流畅的旋律和灵活多变的结构，成为演奏家展示技巧与个性表达的重要载体。演奏时，不仅要准确把握主旋律的重复节奏，还需要在对比插段中表现出细腻的情感变化，这对技术与艺术的双重要求，使得回旋曲既富有挑战性，又极具表现力。",
+        works:["莫扎特《土耳其进行曲》（《A大调钢琴奏鸣曲》第三乐章）","贝多芬《A小调回旋曲》Op.129","贝多芬《皇帝钢琴协奏曲》第三乐章"] },
+      { key:"impromptu", no:"1.13", name:"即兴曲", en:"Impromptu",
+        desc:"即兴曲是一种追求即时情感表达和自由结构的钢琴体裁，常给人以似乎是现场即兴演奏的感觉。它不拘泥于传统的严谨曲式，而是通过不断重复、变奏和插入对比段落，展示出演奏者的创造力和个性。作曲家在创作即兴曲时，往往把心中那种瞬间的情绪和灵感化为乐章，既可以采用自由形式，也可以在某种程度上借鉴传统变奏和奏鸣曲式的元素。正因其开放的结构和自发的表现，即兴曲总能让听众感受到一种纯粹、自然而又充满个性化的音乐体验。",
+        works:["肖邦《幻想即兴曲》Op.66","舒伯特《即兴曲》D.935","舒曼《即兴曲》Op.32 No.2"] },
+      { key:"piece", no:"1.14", name:"钢琴小品", en:"Piano Pieces",
+        desc:"钢琴小品是一种篇幅短小、风格多样的钢琴独奏作品，常用于表达特定情绪或描绘特定意境。其形式灵活，内容丰富，是钢琴音乐中极具表现力的体裁之一。钢琴小品通常为单乐章作品，通过简洁的结构传达深刻的情感和意境，演奏时间较短，涵盖从古典到现代、从抒情到炫技等多种风格，常被用于钢琴教学。",
+        works:["门德尔松《春之歌》Op.62 No.6","舒曼《儿童情景》Op.15","格里格《抒情小品》"] },
+      { key:"march", no:"1.15", name:"进行曲", en:"March",
+        desc:"进行曲是一种具有鲜明节奏和结构的音乐体裁，最初源于军队，用于统一步伐和鼓舞士气。随着时间的推移，进行曲逐渐从军事用途扩展到民间庆典、典礼、戏剧、芭蕾舞剧和钢琴独奏等领域，成为多功能的音乐形式。它通常采用2/4或4/4拍，节奏稳定，常见的曲式包括二部曲式、三部曲式和回旋曲式，旋律线条清晰，既有雄壮激昂的军队进行曲，也有庄严肃穆的葬礼进行曲，情感表达丰富。",
+        works:["门德尔松《婚礼进行曲》","舒伯特《军队进行曲》","柴可夫斯基《斯拉夫进行曲》","赵元任《和平进行曲》"] },
+      { key:"toccata", no:"1.16", name:"托卡塔", en:"Toccata",
+        desc:"托卡塔最早出现在16世纪末的意大利北部，通常由自由的炫技段落与对位风格的部分交替组成，强调手指的灵活性和演奏者的即兴能力。在巴洛克时期，托卡塔形式变得更加复杂和多样化，常常与赋格曲结合，形成“托卡塔与赋格”的结构。在浪漫主义时期，托卡塔的创作数量有所减少，到20世纪，托卡塔形式被多位作曲家重新诠释和发展。托卡塔通常具有快速的音阶、琶音和复杂的节奏，由多个段落组成，可能包括自由的即兴段落、赋格段落和慢速的抒情段落，结构灵活多变。许多托卡塔作品在节奏上具有自由性，强调即兴演奏的感觉。",
+        works:["巴赫《d小调托卡塔与赋格》BWV 565","舒曼《C大调托卡塔》","普罗科菲耶夫《d小调托卡塔》"] },
+      { key:"rhapsody", no:"1.17", name:"狂想曲", en:"Rhapsody",
+        desc:"狂想曲是一种结构自由、情感丰富的器乐体裁，尤其在钢琴音乐中占有重要地位。其名称源自古希腊的“rhapsōidos”，原指吟唱史诗的游吟诗人，后来演变为一种具有即兴性质的音乐形式。在19世纪浪漫主义时期，狂想曲成为作曲家表达民族情感和个人情绪的重要手段。狂想曲通常为单乐章作品，缺乏严格的曲式限制，常采用即兴式的展开方式。作品中常包含多种情绪和风格的段落，具有强烈的对比性。许多狂想曲以民间音乐为素材，展现浓厚的民族风格。",
+        works:["李斯特《匈牙利狂想曲》","勃拉姆斯《g小调狂想曲》Op.79","格什温《蓝色狂想曲》"] },
+      { key:"jazz", no:"1.18", name:"爵士", en:"Jazz",
+        desc:"爵士乐是一种起源于19世纪末至20世纪初美国新奥尔良的音乐流派，深深植根于非洲裔美国人的文化传统。它融合了布鲁斯（Blues）、拉格泰姆（Ragtime）和欧洲军乐等多种音乐元素，逐渐发展成为一种强调即兴创作、节奏多变与和声丰富的音乐形式。爵士钢琴（Jazz Piano）是爵士乐中极具表现力和创造性的演奏形式，融合了丰富的和声、即兴创作与独特节奏，展现出钢琴在爵士乐中的多样性和灵活性。爵士钢琴常使用扩展和弦（如9、11、13和弦）和替代和弦，增加音乐的色彩。即兴是爵士音乐的核心，演奏者根据和弦进行自由创作旋律，常用“摇摆”（Swing）节奏，使音乐具有律动感。在合奏中，钢琴既可以提供和声支持，也可以进行独奏，展现其多功能性。",
+        works:["泰隆尼斯·蒙克《Round Midnight》","比尔·埃文斯《Peace Piece》","基思·贾瑞特《The Köln Concert》","埃罗尔·加纳《Misty》"] }
+    ]
+  },
+  {
+    label:"其二 · 钢琴体裁（二）", short:"其二",
+    items:[
+      { key:"dance", no:"", name:"舞曲", en:"Dance Music", head:true,
+        desc:"舞曲的历史可以追溯到欧洲中世纪及文艺复兴时期的民间舞蹈。随着社会文化的演进，舞曲逐渐走入宫廷和上流社会，成为宴会和社交场合的重要组成部分。到了古典时期，舞曲的表现手法和形式已经开始趋于多样化。随着浪漫主义的兴起，作曲家们对舞曲的创作不再局限于传统的舞蹈形式，而是注重表现内心情感、民族精神和个人情绪，使得作品既具有鲜明的节奏感，又充满了丰富的情感色彩。在这一发展过程中，不同地区的文化背景对舞曲体裁的形成产生了深远影响，它不仅是音乐史上的一种艺术形式，更是各国文化和时代精神的集中体现。",
+        works:[] },
+      { key:"minuet", no:"2.1", name:"小步舞曲", en:"Minuet", sub:true, parent:"dance",
+        desc:"小步舞曲是一种起源于法国的三拍子舞曲，最初源自法国民间的土风舞。17世纪传入宫廷，逐渐演变为速度从容、风格典雅的舞曲，广泛流行于欧洲贵族社会。在巴洛克和古典时期，小步舞曲常作为组曲或交响曲的一个乐章，通常位于第三乐章。其旋律流畅、伴奏清晰，具有典雅、大方的气质。",
+        works:["巴赫《G大调小步舞曲》BWV Anh.114","莫扎特《D大调第十七嬉游曲》K.334 第三乐章","贝多芬《G大调小步舞曲》WoO 10 No.2"] },
+      { key:"gigue", no:"2.2", name:"吉格舞曲", en:"Gigue", sub:true, parent:"dance",
+        desc:"吉格舞曲是一种起源于16世纪英国的舞曲形式，最初作为民间舞蹈，具有欢快、活泼的节奏。随着时间的推移，它传入欧洲大陆，成为巴洛克时期组曲中的常见乐章。在法国和意大利，吉格舞曲分别发展出不同的风格：法国式吉格通常为6/8拍，结构复杂，常以赋格形式展开；意大利式吉格则速度更快，强调分解和弦的运用。",
+        works:["巴赫《法国组曲》第五首 BWV 816","巴赫《英国组曲》第二套 BWV 807","德彪西《意象集》第一乐章"] },
+      { key:"waltz", no:"2.3", name:"圆舞曲", en:"Waltz", sub:true, parent:"dance",
+        desc:"圆舞曲原是一种“平稳旋转、前后运动”的双人舞蹈，但由于长期在人们的日常生活中流行，且有钢琴音乐伴奏，后来逐渐发展成为钢琴作品的重要体裁之一。19世纪初期这种钢琴体裁就已经广泛地流行于欧洲各个国家。圆舞曲的最显著特点是三拍子的节奏（3/4拍或3/8拍），其中第一拍为强拍，第二拍和第三拍为弱拍。这种强弱分明的节奏模式不仅为舞蹈提供了旋转的动力，也使得乐曲具有明显的律动感和流畅的舞步效果。",
+        works:["施特劳斯《蓝色多瑙河》Op.314","肖邦《降E大调华丽大圆舞曲》Op.18","肖邦《升C小调第七号圆舞曲》Op.64-2","勃拉姆斯《降A大调圆舞曲》","肖斯塔科维奇《第二圆舞曲》"] },
+      { key:"polonaise", no:"2.4", name:"波洛涅兹舞曲", en:"Polonaise", sub:true, parent:"dance",
+        desc:"波洛涅兹舞曲是一种起源于波兰的舞曲，具有庄重、典雅的风格。这种舞曲通常采用3/4拍，重音通常落在每小节的第二拍上，因此它既保留了行进（“走路舞”）的特点，又富有仪式感和贵族气息。在19世纪浪漫主义时期，波洛涅兹舞曲成为波兰民族音乐的象征，最著名的就是肖邦的钢琴波洛涅兹。肖邦通过这种舞曲形式表达了对祖国的热爱和对波兰民族命运的关注。他的波洛涅兹作品充满戏剧性和英雄气概，既有雄壮激昂的“军队”风格，也有抒情柔美的诗意表达。",
+        works:["《降A大调波洛涅兹》Op.53（英雄波洛涅兹）","《军队波洛涅兹》Op.40 No.1","《幻想波洛涅兹》Op.61"] },
+      { key:"mazurka", no:"2.5", name:"玛祖卡舞曲", en:"Mazurka", sub:true, parent:"dance",
+        desc:"玛祖卡舞曲源自波兰，是一种具有浓厚民族色彩的传统民间舞曲，其特点在于采用3/4拍，常在每小节的第二拍或第三拍上强调重音，营造出既庄重又略带俏皮的节奏感。肖邦是将玛祖卡推向巅峰的代表性作曲家。他创作了超过50首玛祖卡，不仅在旋律和节奏上充分展现了波兰民间音乐的独特韵味，而且借此表达了对波兰民族情感和历史命运的深切关注。肖邦的玛祖卡作品风格各异，有的热烈奔放，有的则柔情似水，既体现出波兰古朴的乡村风情，也蕴含着浪漫主义时代对民族精神的抒发。",
+        works:["《玛祖卡 Op.17 No.4》（A小调）","《玛祖卡 Op.30 No.2》（C♯小调）","《玛祖卡 Op.63 No.2》（降B小调）"] },
+      { key:"polka", no:"2.6", name:"波尔卡舞曲", en:"Polka", sub:true, parent:"dance",
+        desc:"波尔卡舞曲起源于19世纪初的中欧，通常采用2/4拍子，以明快、活泼、节奏鲜明而著称。这种舞曲最初流行于捷克地区，后来迅速传遍整个欧洲，并进入美国、拉丁美洲等地的民间和流行音乐中。",
+        works:["《闲聊波尔卡》Op.214","费加罗波尔卡 Op.320"] }
+    ]
+  }
+];
+
+// 扁平有序索引（用于上一类/下一类）
+const ORDER = [];
+SECTIONS.forEach(sec=>{
+  sec.items.forEach(it=>ORDER.push({item:it, sec:sec.short}));
+});
+const keyToIndex = {};
+ORDER.forEach((o,i)=>keyToIndex[o.item.key]=i);
+function itemByKey(k){ const o=ORDER[keyToIndex[k]]; return o? o.item:null; }
+function secByKey(k){ const o=ORDER[keyToIndex[k]]; return o? o.sec:''; }
+
+// 渲染模块化目录
+const catalog = document.getElementById('catalog');
+function buildCatalog(){
+  let html = '';
+  SECTIONS.forEach(sec=>{
+    html += `<div class="sec-head">
+      <span class="label">${sec.label}</span>
+      <span class="rule"></span>
+      <span class="count">共 ${sec.items.filter(i=>!i.head).length} 种</span>
+    </div>`;
+    const head = sec.items.find(i=>i.head);
+    if(head){
+      html += `<div class="modules">
+        <button class="mod head" data-key="${head.key}">
+          <span class="head-mark">❧</span>
+          <span class="head-text">
+            <span class="nm">${head.name}</span>
+            <span class="en">${head.en}</span>
+            <span class="tip">点此览舞曲总述 · 下列为其六种子类</span>
+          </span>
+        </button>`;
+      const subs = sec.items.filter(i=>i.sub);
+      html += `<div class="dance-sub">
+        <span class="sub-label">— 舞曲之属 —</span>`;
+      subs.forEach(s=>{ html += modTile(s, sec.short, true); });
+      html += `</div></div>`;
+    } else {
+      html += `<div class="modules">`;
+      sec.items.forEach(it=>{ html += modTile(it, sec.short, false); });
+      html += `</div>`;
+    }
+  });
+  catalog.innerHTML = html;
+  catalog.querySelectorAll('.mod').forEach(btn=>{
+    btn.addEventListener('click',()=>openDetail(btn.dataset.key));
+  });
+}
+function modTile(it, sec, isSub){
+  const no = it.no || (isSub? '' : '');
+  return `<button class="mod ${isSub?'sub':''}" data-key="${it.key}">
+    <span class="corner">♪</span>
+    <span class="no">${no}</span>
+    <span>
+      <span class="nm">${it.name}</span>
+      <span class="en">${it.en}</span>
+    </span>
+  </button>`;
+}
+
+// 详情弹窗
+const overlay = document.getElementById('overlay');
+const scrollInner = document.getElementById('scrollInner');
+const idxInfo = document.getElementById('idxInfo');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+let currentKey = null;
+
+function renderDetail(key){
+  const item = itemByKey(key);
+  if(!item) return;
+  const sec = secByKey(key);
+  let worksHtml = '';
+  if(item.works && item.works.length){
+    const lis = item.works.map(w=>`<li>${w}</li>`).join('');
+    worksHtml = `<div class="works"><h4>代 表 作</h4><ul>${lis}</ul></div>`;
+  }
+  const paras = item.desc.split('\n').map(p=>`<p class="dropcap">${p}</p>`).join('');
+  const sNo = item.no ? `${sec} · ${item.no}` : sec;
+  scrollInner.innerHTML = `
+    <div class="s-no">${sNo}</div>
+    <div class="s-title">${item.name}<span class="en">${item.en}</span></div>
+    <div class="s-body">${paras}</div>
+    ${worksHtml}`;
+  const i = keyToIndex[key];
+  idxInfo.textContent = `第 ${i+1} / ${ORDER.length} 类`;
+  prevBtn.disabled = (i===0);
+  nextBtn.disabled = (i===ORDER.length-1);
+}
+
+function openDetail(key){
+  currentKey = key;
+  renderDetail(key);
+  overlay.classList.add('open');
+}
+function closeDetail(){ overlay.classList.remove('open'); }
+
+prevBtn.addEventListener('click',()=>{
+  const i = keyToIndex[currentKey];
+  if(i>0){ currentKey = ORDER[i-1].item.key; renderDetail(currentKey); }
+});
+nextBtn.addEventListener('click',()=>{
+  const i = keyToIndex[currentKey];
+  if(i<ORDER.length-1){ currentKey = ORDER[i+1].item.key; renderDetail(currentKey); }
+});
+document.getElementById('closeBtn').addEventListener('click',closeDetail);
+overlay.addEventListener('click',e=>{ if(e.target===overlay) closeDetail(); });
+document.addEventListener('keydown',e=>{
+  if(!overlay.classList.contains('open')) return;
+  if(e.key==='Escape') closeDetail();
+  else if(e.key==='ArrowLeft' && !prevBtn.disabled) prevBtn.click();
+  else if(e.key==='ArrowRight' && !nextBtn.disabled) nextBtn.click();
+});
+
+buildCatalog();
+</script>
+</body>
+</html>
